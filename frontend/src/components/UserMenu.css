@@ -1,4 +1,4 @@
-/* Signed-in user: optional "Start designing" button + initial avatar with dropdown.
+/* Signed-in user: optional "Start designing" link + initial avatar with dropdown.
    Relies on the --fd-* theme tokens defined by the page that renders it. */
 .user-menu {
     pointer-events: auto;
@@ -13,6 +13,9 @@
 }
 
 .start-btn {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
     height: 36px;
     padding: 0 16px;
     border: 0;

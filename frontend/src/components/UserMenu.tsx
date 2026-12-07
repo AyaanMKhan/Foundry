@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import type { User } from "../api";
 import "./UserMenu.css";
 
 export default function UserMenu({
     user,
     onLogout,
-    onStart,
+    startTo,
 }: {
     user: User;
     onLogout: () => void;
-    onStart?: () => void;
+    startTo?: string;
 }) {
     const [open, setOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -34,10 +35,10 @@ export default function UserMenu({
 
     return (
         <div className="user-menu" ref={menuRef}>
-            {onStart && (
-                <button className="start-btn" onClick={onStart}>
+            {startTo && (
+                <Link className="start-btn" to={startTo}>
                     Start designing
-                </button>
+                </Link>
             )}
             <button
                 className="user-avatar"

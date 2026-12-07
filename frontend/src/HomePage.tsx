@@ -24,7 +24,7 @@ export default function HomePage() {
     return (
         <div className="home-page">
             {loading ? null : user ? (
-                <UserMenu user={user} onLogout={logout} />
+                <UserMenu user={user} onLogout={logout} startTo="/projects" />
             ) : (
                 <Link className="login-btn" to="/login">
                     Login
