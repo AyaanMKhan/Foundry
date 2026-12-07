@@ -2,7 +2,7 @@ import "./Login.css";
 
 export default function Login() {
     const googleLogin = () => {
-        window.location.assign("http://localhost:8000/google_auth/login");
+        window.location.assign("/api/google_auth/login");
     };
 
     return (

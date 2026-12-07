@@ -4,6 +4,9 @@ from authlib.integrations.starlette_client import OAuthError
 from sqlalchemy.orm import Session
 
 from database import get_db
+from dependencies import get_current_user
+from models.user import User
+from schemas.user import UserResponse
 from services.oauth.google_login import oauth, get_or_create_google_user, GOOGLE_URI_REDIRECT
 
 google_router = APIRouter(prefix="/google_auth", tags=["google_auth"])
@@ -27,4 +30,18 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    return RedirectResponse(url="http://localhost:5173/")
+    request.session.clear()
+    request.session["user_id"] = str(user.id)
+    # Frontend and backend share an origin (Vercel rewrites, or the Vite proxy locally)
+    return RedirectResponse(url="/")
+
+
+@google_router.get("/me", response_model=UserResponse)
+def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@google_router.post("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return {"ok": True}

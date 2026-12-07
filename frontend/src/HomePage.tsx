@@ -1,5 +1,3 @@
-import React from "react";
-import LoginPage from "./login/Login";
 import { useNavigate } from "react-router-dom";
 import "./HomePage.css";
 

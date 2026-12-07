@@ -33,12 +33,12 @@ def create_project(user_id: UUID, project: ProjectCreate, db: Session):
 
     return new_project
 
-def get_projects(db: Session):
-    return db.query(Project).all()
+def get_user_projects(user_id: UUID, db: Session):
+    return db.query(Project).filter(Project.user_id == user_id).all()
 
-def delete_project(project_id: UUID, db : Session):
+def delete_project(project_id: UUID, user_id: UUID, db : Session):
 
-    exists = db.query(Project).filter(Project.id == project_id).first()
+    exists = db.query(Project).filter(Project.id == project_id, Project.user_id == user_id).first()
 
     if not exists:
         raise HTTPException(status_code=404, detail="Project does not exist")
@@ -50,9 +50,9 @@ def delete_project(project_id: UUID, db : Session):
     return {"detail" : "Project deleted successfully"}
 
 
-def update_project(project_id: UUID, project_data: ProjectUpdate, db : Session):
+def update_project(project_id: UUID, user_id: UUID, project_data: ProjectUpdate, db : Session):
 
-    exists = db.query(Project).filter(Project.id == project_id).first()
+    exists = db.query(Project).filter(Project.id == project_id, Project.user_id == user_id).first()
 
     if not exists:
             raise HTTPException(status_code=404, detail="Project does not exist")
