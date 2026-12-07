@@ -73,7 +73,7 @@ body:has(.home-page) {
     border-bottom: 1px solid var(--fd-border);
 }
 
-.home-page button {
+.home-page .login-btn {
     pointer-events: auto;
     position: fixed;
     top: 12px;
@@ -91,8 +91,8 @@ body:has(.home-page) {
     border-radius: 8px;
 }
 
-.home-page button::before,
-.home-page button::after {
+.home-page .login-btn::before,
+.home-page .login-btn::after {
     display: inline-flex;
     align-items: center;
     height: 36px;
@@ -104,14 +104,14 @@ body:has(.home-page) {
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.home-page button::before {
+.home-page .login-btn::before {
     content: "Log in";
     padding: 0 12px;
     font-weight: 500;
     color: #c9d1cc;
 }
 
-.home-page button::after {
+.home-page .login-btn::after {
     content: "Start designing";
     padding: 0 16px;
     font-weight: 600;
@@ -120,16 +120,16 @@ body:has(.home-page) {
     box-shadow: 0 0 0 1px rgba(63, 214, 143, 0.4), 0 6px 20px rgba(63, 214, 143, 0.25);
 }
 
-.home-page button:hover::before {
+.home-page .login-btn:hover::before {
     color: #fff;
     background: rgba(255, 255, 255, 0.06);
 }
 
-.home-page button:hover::after {
+.home-page .login-btn:hover::after {
     background: var(--fd-green-hover);
 }
 
-.home-page button:focus-visible {
+.home-page .login-btn:focus-visible {
     outline: 2px solid var(--fd-green);
     outline-offset: 3px;
 }
@@ -221,10 +221,11 @@ body:has(.home-page)::before {
 }
 
 @media (max-width: 480px) {
-    .home-page button::before {
+    .home-page .login-btn::before {
         padding: 0 8px;
     }
-    .home-page button::after {
+    .home-page .login-btn::after {
         padding: 0 12px;
     }
 }
+
