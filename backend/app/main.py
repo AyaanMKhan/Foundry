@@ -5,11 +5,13 @@ from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from models.user import User
 from database import Base, engine
+from migrations import make_project_titles_unique_per_user
 from starlette.middleware.sessions import SessionMiddleware
 from router.oauth import google_auth
 from router import project as project_router
 
 Base.metadata.create_all(bind=engine)
+make_project_titles_unique_per_user(engine)
 app = FastAPI(title="Foundry")
 
 # The session cookie is what proves who is logged in, so its key must stay out of git

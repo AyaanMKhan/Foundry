@@ -15,7 +15,7 @@ def create_project(user_id: UUID, project: ProjectCreate, db: Session):
         raise HTTPException(status_code=404, detail="User not found")
     
     
-    existing_title = db.query(Project).filter(project.title == Project.title).first()
+    existing_title = db.query(Project).filter(Project.user_id == user_id, Project.title == project.title).first()
 
     if existing_title:
         raise HTTPException(status_code=400, detail="Title already in use")
@@ -59,6 +59,15 @@ def update_project(project_id: UUID, user_id: UUID, project_data: ProjectUpdate,
 
 
     update_data = project_data.model_dump(exclude_unset=True)
+
+    if "title" in update_data:
+        title_taken = db.query(Project).filter(
+            Project.user_id == user_id,
+            Project.title == update_data["title"],
+            Project.id != project_id,
+        ).first()
+        if title_taken:
+            raise HTTPException(status_code=400, detail="Title already in use")
 
     for key, val in update_data.items():
         setattr(exists, key, val)
