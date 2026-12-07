@@ -87,6 +87,7 @@ body:has(.home-page) {
     border: 0;
     background: none;
     font-size: 0; /* hides the raw "Login" label; it stays the accessible name */
+    text-decoration: none;
     cursor: pointer;
     border-radius: 8px;
 }

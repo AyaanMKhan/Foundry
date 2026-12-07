@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import UserMenu from "./components/UserMenu";
 import { API_URL, logoutRequest, type User } from "./api";
 import "./HomePage.css";
 
 export default function HomePage() {
-    const navigate = useNavigate();
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -27,9 +26,9 @@ export default function HomePage() {
             {loading ? null : user ? (
                 <UserMenu user={user} onLogout={logout} />
             ) : (
-                <button className="login-btn" onClick={() => navigate("/login")}>
+                <Link className="login-btn" to="/login">
                     Login
-                </button>
+                </Link>
             )}
         </div>
     );
