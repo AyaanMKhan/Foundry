@@ -21,9 +21,12 @@ function ProjectCard({ project }: { project: Project }) {
     const edges = project.blueprint?.edges?.length ?? 0;
     return (
         <article className="project-card">
-            <div className="project-card-preview" aria-hidden="true" />
+            <div className="project-card-preview" aria-hidden="true" /> 
             <div className="project-card-body">
-                <h2 className="project-card-title">{project.title}</h2>
+                <Link to={`/projects/${project.id}/blueprints`} className="project-card-trigger">
+                    {project.title}
+                </Link>
+                
                 <p className="project-card-desc">
                     {project.description || <span className="muted">No description</span>}
                 </p>
