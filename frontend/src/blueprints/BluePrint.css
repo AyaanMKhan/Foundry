@@ -55,10 +55,9 @@ body:has(.react-flow) {
     --xy-minimap-mask-background-color: rgba(7, 10, 9, 0.7);
     --xy-attribution-background-color: transparent;
 
-    /* Dot grid and a faint green glow, drawn here so it shows without a <Background /> */
+    /* Faint green glow; the dot grid itself comes from <Background /> so it pans and zooms */
     background:
         radial-gradient(ellipse 70% 40% at 50% 0%, rgba(63, 214, 143, 0.1), transparent 70%),
-        radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 20px 20px,
         #070a09;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -130,4 +129,288 @@ body:has(.react-flow) {
 
 .react-flow__attribution a {
     color: var(--fd-muted);
+}
+
+/* ---------- Service nodes (custom type "service") ---------- */
+.service-node {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+    padding: 10px 14px 10px 10px;
+    background: var(--fd-surface);
+    color: var(--fd-text);
+    border: 1px solid var(--fd-border);
+    border-left: 3px solid var(--fd-green);
+    border-radius: 10px;
+    font-size: 13px;
+    transition: box-shadow 0.15s ease;
+}
+
+.service-node:hover {
+    box-shadow: var(--xy-node-boxshadow-hover);
+}
+
+.service-node.selected {
+    box-shadow: var(--xy-node-boxshadow-selected);
+}
+
+.service-node__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.service-node__name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.service-node__kind {
+    font-size: 11px;
+    color: var(--fd-muted);
+}
+
+.service-node--unknown {
+    border-left-color: #DD344C;
+    color: var(--fd-muted);
+}
+
+/* ---------- Layout: sidebar + canvas ---------- */
+.bp-layout {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    background: #070a09;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.bp-canvas {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+}
+
+/* ---------- Service palette ---------- */
+.bp-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    flex-shrink: 0;
+    background: #0a0f0d;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f3f4f6;
+}
+
+.bp-sidebar__header {
+    padding: 18px 16px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bp-sidebar__header h2 {
+    margin: 0;
+    font-family: "Space Grotesk", "Inter", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.bp-sidebar__header p {
+    margin: 4px 0 12px;
+    font-size: 12px;
+    color: #9aa5a0;
+}
+
+.bp-sidebar__search {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    background: #0d1311;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #f3f4f6;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.bp-sidebar__search:focus {
+    border-color: rgba(63, 214, 143, 0.6);
+    box-shadow: 0 0 0 3px rgba(63, 214, 143, 0.15);
+}
+
+.bp-sidebar__list {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    padding: 4px 10px 16px;
+}
+
+.bp-sidebar__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.bp-sidebar__chip {
+    padding: 3px 9px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    color: #9aa5a0;
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.bp-sidebar__chip:hover {
+    color: #f3f4f6;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.bp-sidebar__chip.active {
+    color: #070a09;
+    background: #3fd68f;
+    border-color: #3fd68f;
+}
+
+.bp-sidebar__group + .bp-sidebar__group {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.bp-sidebar__category {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 12px 6px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9aa5a0;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.bp-sidebar__category::-webkit-details-marker {
+    display: none;
+}
+
+.bp-sidebar__category::before {
+    content: "▸";
+    margin-right: 6px;
+    font-size: 10px;
+    transition: transform 0.12s ease;
+}
+
+.bp-sidebar__group[open] > .bp-sidebar__category::before {
+    transform: rotate(90deg);
+}
+
+.bp-sidebar__category:hover {
+    color: #f3f4f6;
+}
+
+.bp-sidebar__count {
+    margin-left: auto;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: rgba(154, 165, 160, 0.7);
+}
+
+.bp-sidebar__group[open] {
+    padding-bottom: 8px;
+}
+
+.bp-sidebar__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #f3f4f6;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: grab;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.bp-sidebar__item:hover {
+    background: #111a16;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.bp-sidebar__item:focus-visible {
+    outline: none;
+    border-color: rgba(63, 214, 143, 0.6);
+}
+
+.bp-sidebar__item:active {
+    cursor: grabbing;
+}
+
+.bp-sidebar__label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bp-sidebar__provider {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #9aa5a0;
+}
+
+.bp-sidebar__empty {
+    padding: 12px 6px;
+    font-size: 13px;
+    color: #9aa5a0;
+}
+
+/* ---------- Service icon tile (nodes + sidebar) ---------- */
+.service-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.service-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* Brand logos keep their own colours, so they sit on a light tile */
+.service-icon--brand {
+    background: #f5f7f6;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Generic line icons: white on the category colour */
+.service-icon--text {
+    padding: 0 3px;
+    color: #fff;
+    font-family: "Space Grotesk", "Inter", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
 }
