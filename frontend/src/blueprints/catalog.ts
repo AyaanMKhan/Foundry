@@ -363,9 +363,13 @@ export const CATALOG: Record<string, ServiceDef> = Object.fromEntries(
 
 const CLOUD: Provider[] = ["aws", "gcp", "azure"];
 
-/** Second line on a node: "AWS · Lambda" for cloud services, "Databases" otherwise. */
-export function describe(def: ServiceDef): string {
-  return CLOUD.includes(def.provider)
-    ? `${PROVIDER_LABELS[def.provider]} · ${def.label}`
-    : CATEGORY_LABELS[def.category];
+/**
+ * Second line on a node. Named nodes show what they are ("Lambda on AWS");
+ * unnamed ones already show the service as their name, so they show where
+ * it runs (cloud) or what kind of thing it is.
+ */
+export function describe(def: ServiceDef, hasCustomName = false): string {
+  const cloud = CLOUD.includes(def.provider);
+  if (hasCustomName) return cloud ? `${def.label} on ${PROVIDER_LABELS[def.provider]}` : def.label;
+  return cloud ? PROVIDER_LABELS[def.provider] : CATEGORY_LABELS[def.category];
 }

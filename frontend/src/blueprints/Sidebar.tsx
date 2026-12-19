@@ -59,12 +59,12 @@ export default function Sidebar({ onAdd }: Props) {
   return (
     <aside className="bp-sidebar">
       <div className="bp-sidebar__header">
-        <h2>Tech stack</h2>
-        <p>Click to add, or drag onto the canvas</p>
+        <h2>Add components</h2>
+        <p>Click one, or drag it onto the sheet.</p>
         <input
           className="bp-sidebar__search"
           type="search"
-          placeholder="Search, e.g. postgres, queue, auth…"
+          placeholder="Search: postgres, queue, auth…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -101,7 +101,7 @@ export default function Sidebar({ onAdd }: Props) {
                 draggable
                 onDragStart={(e) => onDragStart(e, service)}
                 onClick={() => onAdd(service.id)}
-                title={`${service.label} · ${PROVIDER_LABELS[service.provider]}`}
+                title={`${service.label} (${PROVIDER_LABELS[service.provider]})`}
               >
                 <ServiceIcon def={service} size={26} />
                 <span className="bp-sidebar__label">{service.label}</span>

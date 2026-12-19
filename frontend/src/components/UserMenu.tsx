@@ -36,8 +36,8 @@ export default function UserMenu({
     return (
         <div className="user-menu" ref={menuRef}>
             {startTo && (
-                <Link className="start-btn" to={startTo}>
-                    Start designing
+                <Link className="btn" to={startTo}>
+                    Your designs
                 </Link>
             )}
             <button

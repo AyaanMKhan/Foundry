@@ -28,7 +28,7 @@ export default function ServiceIcon({ def, size }: Props) {
   }
 
   // Padding in px: a CSS percentage would be relative to the parent's width, not the tile
-  const padding = Math.round(size * (kind === "glyph" ? 0.2 : 0.15));
+  const padding = Math.round(size * (kind === "glyph" ? 0.2 : 0.06));
 
   return (
     <span

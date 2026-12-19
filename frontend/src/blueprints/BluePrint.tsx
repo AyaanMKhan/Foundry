@@ -20,7 +20,7 @@ import { ApiError, fetchProject, type Project } from "../api";
 import ServiceNode, { type ServiceNodeType } from "./ServiceNode";
 import Sidebar, { DRAG_TYPE } from "./Sidebar";
 import { CATALOG } from "./catalog";
-import { deserializeBlueprint, serializeBlueprint } from "./persistence";
+import { EDGE_TYPE, deserializeBlueprint, serializeBlueprint } from "./persistence";
 import { useAutosave, type SaveStatus } from "./useAutosave";
 import "./BluePrint.css";
 
@@ -34,8 +34,8 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: "Saved",
   unsaved: "Unsaved changes",
   saving: "Saving…",
-  error: "Couldn't save · Retry",
-  "signed-out": "Signed out · log in to save",
+  error: "Not saved. Retry",
+  "signed-out": "Signed out. Log in to save",
 };
 
 function Canvas({ project }: { project: Project }) {
@@ -58,7 +58,7 @@ function Canvas({ project }: { project: Project }) {
     [],
   );
   const onConnect: OnConnect = useCallback(
-    (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
+    (params) => setEdges((edgesSnapshot) => addEdge({ ...params, type: EDGE_TYPE }, edgesSnapshot)),
     [],
   );
 
@@ -117,25 +117,56 @@ function Canvas({ project }: { project: Project }) {
           onDrop={onDrop}
           fitView
           fitViewOptions={{ maxZoom: 1 }}
+          attributionPosition="bottom-center"
         >
-          <Panel position="top-left" className="bp-topbar">
-            <Link to="/projects" className="bp-topbar__back">
-              ← Projects
-            </Link>
-            <span className="bp-topbar__title">{project.title}</span>
-            {status === "error" ? (
-              <button type="button" className="bp-status bp-status--error" onClick={retry}>
-                {STATUS_TEXT[status]}
-              </button>
-            ) : (
-              <span className={`bp-status bp-status--${status}`} role="status">
-                {STATUS_TEXT[status]}
-              </span>
-            )}
+          <Panel position="top-left" className="bp-crumbs">
+            <Link to="/projects">All projects</Link>
           </Panel>
-          <MiniMap nodeColor={"red"} nodeStrokeWidth={3} zoomable pannable />
-          <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
-          <Controls />
+          <Panel position="bottom-right" className="bp-title-block">
+            <div className="title-block" aria-label="Drawing details">
+              <div className="title-block__row">
+                <div className="title-block__field">
+                  <span className="title-block__label">Project</span>
+                  <span className="title-block__value title-block__value--name">{project.title}</span>
+                </div>
+              </div>
+              <div className="title-block__row">
+                <div className="title-block__field">
+                  <span className="title-block__label">Components</span>
+                  <span className="title-block__value">{nodes.length}</span>
+                </div>
+                <div className="title-block__field">
+                  <span className="title-block__label">Connections</span>
+                  <span className="title-block__value">{edges.length}</span>
+                </div>
+                <div className="title-block__field bp-status-field">
+                  <span className="title-block__label">Status</span>
+                  {status === "error" ? (
+                    <button type="button" className={`bp-status bp-status--${status}`} onClick={retry}>
+                      {STATUS_TEXT[status]}
+                    </button>
+                  ) : (
+                    <span className={`bp-status bp-status--${status}`} role="status">
+                      {STATUS_TEXT[status]}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </Panel>
+          <MiniMap
+            position="top-right"
+            nodeColor="#c5d4de"
+            nodeStrokeColor="#16213a"
+            nodeStrokeWidth={2}
+            nodeBorderRadius={6}
+            zoomable
+            pannable
+          />
+          {/* Engineering grid paper: fine lines every 20px, heavier every 100px */}
+          <Background id="minor" variant={BackgroundVariant.Lines} gap={20} color="#e3eaef" />
+          <Background id="major" variant={BackgroundVariant.Lines} gap={100} color="#c5d4de" />
+          <Controls position="bottom-left" />
         </ReactFlow>
       </div>
     </div>

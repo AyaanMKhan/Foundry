@@ -1,0 +1,159 @@
+/* Foundry design tokens: the drafting office.
+   Drafting film, navy ink, construction-line blue, one cobalt accent.
+   Archivo is used across its width axis: wide for headlines and the
+   wordmark (cast-nameplate lettering), normal for text, condensed for
+   title-block field names. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap");
+
+:root {
+    --film: #edf1f3;
+    --sheet: #fafbfc;
+    --ink: #16213a;
+    --ink-soft: #2b3752;
+    --graphite: #5b6678;
+    --construction: #c5d4de;
+    --construction-faint: #dde6ec;
+    --cobalt: #1f5fd1;
+    --cobalt-wash: rgba(31, 95, 209, 0.1);
+    --error: #c8372d;
+
+    --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --wide: 125%;
+    --condensed: 75%;
+
+    --radius-sm: 3px;
+    --radius: 6px;
+    --gutter: max(20px, calc(50vw - 600px));
+
+    color-scheme: light;
+}
+
+html {
+    background: var(--film);
+}
+
+body {
+    margin: 0;
+    background: var(--film);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* One visible focus treatment everywhere */
+:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.wordmark {
+    color: var(--ink);
+    font-size: 1.1rem;
+    font-stretch: var(--wide);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--sheet);
+    font: 600 15px var(--font);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: var(--ink-soft);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn--quiet {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--construction);
+}
+
+.btn--quiet:hover {
+    background: var(--sheet);
+    border-color: var(--graphite);
+}
+
+/* Title block: the labelled box from the corner of an engineering drawing.
+   Used wherever we show facts about a design. */
+.title-block {
+    display: grid;
+    border: 1px solid var(--ink);
+    background: var(--sheet);
+    font-size: 13px;
+}
+
+.title-block__row {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+}
+
+.title-block__row + .title-block__row {
+    border-top: 1px solid var(--ink);
+}
+
+.title-block__field {
+    min-width: 0;
+    padding: 5px 9px 6px;
+}
+
+.title-block__field + .title-block__field {
+    border-left: 1px solid var(--ink);
+}
+
+.title-block__label {
+    display: block;
+    color: var(--graphite);
+    font-size: 11px;
+    font-stretch: var(--condensed);
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.title-block__value {
+    display: block;
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.title-block__value--name {
+    font-size: 15px;
+    font-stretch: 112%;
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

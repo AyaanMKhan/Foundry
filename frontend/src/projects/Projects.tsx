@@ -1,38 +1,46 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 import UserMenu from "../components/UserMenu";
-import { API_URL, logoutRequest, type User } from "../api";
+import { API_URL, logoutRequest, type Project, type User } from "../api";
+import BlueprintPlot from "../components/BlueprintPlot";
 import "./Projects.css";
-
-type Project = {
-    id: string;
-    user_id: string;
-    title: string;
-    description: string | null;
-    blueprint: { nodes?: unknown[]; edges?: unknown[] } | null;
-};
-
-function plural(n: number, word: string) {
-    return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
 
 function ProjectCard({ project }: { project: Project }) {
     const nodes = project.blueprint?.nodes?.length ?? 0;
     const edges = project.blueprint?.edges?.length ?? 0;
     return (
-        <article className="project-card">
-            <div className="project-card-preview" aria-hidden="true" /> 
-            <div className="project-card-body">
-                <Link to={`/projects/${project.id}/blueprints`} className="project-card-trigger">
-                    {project.title}
-                </Link>
-                
-                <p className="project-card-desc">
-                    {project.description || <span className="muted">No description</span>}
-                </p>
-                <div className="project-card-meta">
-                    {plural(nodes, "component")} · {plural(edges, "connection")}
+        <article className="sheet-card">
+            <div className="sheet-card__plot">
+                <BlueprintPlot blueprint={project.blueprint} />
+            </div>
+            <div className="title-block sheet-card__block">
+                <div className="title-block__row">
+                    <div className="title-block__field">
+                        <span className="title-block__label">Project</span>
+                        {/* The link covers the whole card (see CSS), so the sheet is one click target */}
+                        <Link to={`/projects/${project.id}/blueprints`} className="title-block__value title-block__value--name sheet-card__link">
+                            {project.title}
+                        </Link>
+                    </div>
                 </div>
+                <div className="title-block__row">
+                    <div className="title-block__field">
+                        <span className="title-block__label">Components</span>
+                        <span className="title-block__value">{nodes}</span>
+                    </div>
+                    <div className="title-block__field">
+                        <span className="title-block__label">Connections</span>
+                        <span className="title-block__value">{edges}</span>
+                    </div>
+                </div>
+                {project.description && (
+                    <div className="title-block__row">
+                        <div className="title-block__field">
+                            <span className="title-block__label">Notes</span>
+                            <span className="sheet-card__desc">{project.description}</span>
+                        </div>
+                    </div>
+                )}
             </div>
         </article>
     );
@@ -106,7 +114,7 @@ function NewProjectDialog({
             }}
         >
             <form onSubmit={submit}>
-                <h2>New project</h2>
+                <h2>New design</h2>
                 <label>
                     <span>Title</span>
                     <input
@@ -115,19 +123,19 @@ function NewProjectDialog({
                         maxLength={50}
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="e.g. URL shortener"
+                        placeholder="URL shortener"
                     />
                 </label>
                 <label>
                     <span>
-                        Description <span className="muted">(optional)</span>
+                        Notes <span className="muted">(optional)</span>
                     </span>
                     <textarea
                         rows={3}
                         maxLength={255}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        placeholder="What system are you designing?"
+                        placeholder="What it does, who uses it, any constraints"
                     />
                 </label>
                 {error && (
@@ -136,11 +144,11 @@ function NewProjectDialog({
                     </p>
                 )}
                 <div className="dialog-actions">
-                    <button type="button" className="btn-ghost" onClick={onClose}>
+                    <button type="button" className="btn btn--quiet" onClick={onClose}>
                         Cancel
                     </button>
-                    <button type="submit" className="btn-primary" disabled={submitting || !title.trim()}>
-                        {submitting ? "Creating…" : "Create project"}
+                    <button type="submit" className="btn" disabled={submitting || !title.trim()}>
+                        {submitting ? "Creating…" : "Create design"}
                     </button>
                 </div>
             </form>
@@ -192,7 +200,7 @@ export default function ProjectsPage() {
     return (
         <div className="projects-page">
             <header className="projects-nav">
-                <Link to="/" className="projects-logo">
+                <Link to="/" className="wordmark">
                     Foundry
                 </Link>
                 {user && <UserMenu user={user} onLogout={logout} />}
@@ -200,28 +208,30 @@ export default function ProjectsPage() {
 
             <main className="projects-main">
                 <div className="projects-head">
-                    <div>
-                        <h1>Projects</h1>
-                        <p className="muted">Your system designs.</p>
-                    </div>
+                    <h1>Your designs</h1>
                     {projects && projects.length > 0 && (
-                        <button className="btn-primary" onClick={() => setDialogOpen(true)}>
-                            + New project
+                        <button className="btn" onClick={() => setDialogOpen(true)}>
+                            New design
                         </button>
                     )}
                 </div>
 
                 {error ? (
-                    <p className="form-error">{error}</p>
+                    <p className="form-error" role="alert">{error}</p>
                 ) : projects === null ? (
-                    <p className="muted">Loading…</p>
+                    <p className="muted">Loading your designs…</p>
                 ) : projects.length === 0 ? (
                     <div className="projects-empty">
-                        <h2>No projects yet</h2>
-                        <p className="muted">Create your first system design to get started.</p>
-                        <button className="btn-primary" onClick={() => setDialogOpen(true)}>
-                            + New project
-                        </button>
+                        <div className="projects-empty__sheet" aria-hidden="true" />
+                        <div>
+                            <h2>Start with a blank sheet</h2>
+                            <p className="muted">
+                                A design holds one system: its services, data stores and the connections between them.
+                            </p>
+                            <button className="btn" onClick={() => setDialogOpen(true)}>
+                                Create your first design
+                            </button>
+                        </div>
                     </div>
                 ) : (
                     <div className="projects-grid">

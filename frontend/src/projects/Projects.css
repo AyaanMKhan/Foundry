@@ -1,62 +1,27 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap");
+/* Projects: a plan chest of drawing sheets. Each card is a sheet with a
+   plot of its components and a title block. */
 
 .projects-page {
-    --fd-bg: #070a09;
-    --fd-surface: #0d1311;
-    --fd-green: #3fd68f;
-    --fd-green-hover: #5fe0a6;
-    --fd-text: #f3f4f6;
-    --fd-muted: #9aa5a0;
-    --fd-border: rgba(255, 255, 255, 0.08);
-    --fd-gutter: max(16px, calc(50vw - 560px));
-
     min-height: 100vh;
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--fd-text);
-    -webkit-font-smoothing: antialiased;
-}
-
-body:has(.projects-page) {
-    margin: 0;
-    background:
-        radial-gradient(ellipse 70% 40% at 50% 0%, rgba(63, 214, 143, 0.1), transparent 70%),
-        #070a09;
 }
 
 .projects-page .muted {
-    color: var(--fd-muted);
+    color: var(--graphite);
 }
 
 /* ---------- Nav ---------- */
 .projects-nav {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    height: 60px;
-    padding: 0 var(--fd-gutter);
     display: flex;
     align-items: center;
-    background: rgba(7, 10, 9, 0.78);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--fd-border);
-}
-
-.projects-logo {
-    padding-left: 38px;
-    line-height: 28px;
-    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: #fff;
-    text-decoration: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E %3Crect width='28' height='28' rx='7' fill='%233fd68f'/%3E %3Cpath d='M14 6 L21 10 V18 L14 22 L7 18 V10 Z M7 10 L14 14 L21 10 M14 14 V22' fill='none' stroke='%23062014' stroke-width='1.8' stroke-linejoin='round'/%3E %3C/svg%3E") left center / 28px 28px no-repeat;
+    justify-content: space-between;
+    height: 64px;
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--ink);
 }
 
 /* ---------- Main ---------- */
 .projects-main {
-    padding: 40px var(--fd-gutter) 80px;
+    padding: 40px var(--gutter) 80px;
 }
 
 .projects-head {
@@ -68,205 +33,225 @@ body:has(.projects-page) {
 }
 
 .projects-head h1 {
-    margin: 0 0 4px;
-    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
-    font-size: 1.75rem;
-    letter-spacing: -0.02em;
-}
-
-.projects-head p {
     margin: 0;
+    font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.75rem);
+    font-stretch: var(--wide);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
 }
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
 }
 
-.project-card {
+/* ---------- Sheet card ---------- */
+.sheet-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    border: 1px solid var(--fd-border);
-    border-radius: 12px;
-    background: var(--fd-surface);
-    transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.project-card:hover {
-    border-color: rgba(63, 214, 143, 0.35);
-    transform: translateY(-2px);
+.sheet-card:hover {
+    border-color: var(--cobalt);
 }
 
-.project-card-preview {
-    height: 120px;
-    border-bottom: 1px solid var(--fd-border);
+.sheet-card:hover .title-block,
+.sheet-card:hover .title-block__row,
+.sheet-card:hover .title-block__field {
+    border-color: var(--cobalt);
+}
+
+.sheet-card:has(.sheet-card__link:focus-visible) {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+}
+
+/* The plot grows so every title block lines up along the bottom edge */
+.sheet-card__plot {
+    flex: 1 0 auto;
+    min-height: 170px;
     background:
-        radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 16px 16px,
-        linear-gradient(160deg, rgba(63, 214, 143, 0.1), transparent 60%);
+        linear-gradient(var(--construction-faint) 1px, transparent 1px) 0 0 / 16px 16px,
+        linear-gradient(90deg, var(--construction-faint) 1px, transparent 1px) 0 0 / 16px 16px,
+        var(--sheet);
 }
 
-.project-card-body {
-    padding: 14px 16px 16px;
+/* Title block sits along the bottom edge, its own border merging with the card's */
+.sheet-card__block {
+    margin-top: auto;
+    border-width: 1px 0 0;
 }
 
-.project-card-title {
-    margin: 0 0 6px;
-    font-size: 15px;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.sheet-card__link {
+    color: inherit;
+    text-decoration: none;
 }
 
-.project-card-desc {
-    margin: 0 0 12px;
-    font-size: 13.5px;
-    line-height: 1.45;
-    color: #c9d1cc;
+.sheet-card__link:focus-visible {
+    outline: none;
+}
+
+/* Stretch the link over the whole sheet */
+.sheet-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.sheet-card__desc {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: calc(13.5px * 1.45 * 2);
+    color: var(--ink);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
-.project-card-meta {
-    font-size: 12.5px;
-    color: var(--fd-muted);
+/* ---------- Plot thumbnail ---------- */
+.plot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 170px;
 }
 
+.plot__edge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+}
+
+.plot__node {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+}
+
+.plot--empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--graphite);
+    font-size: 14px;
+}
+
+/* ---------- Empty state ---------- */
 .projects-empty {
-    padding: 64px 24px;
-    text-align: center;
-    border: 1px dashed rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
+    display: grid;
+    grid-template-columns: minmax(200px, 340px) minmax(0, 420px);
+    align-items: center;
+    gap: 40px;
+    padding: 24px 0;
+}
+
+.projects-empty__sheet {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--ink);
+    background:
+        linear-gradient(var(--construction-faint) 1px, transparent 1px) 0 0 / 16px 16px,
+        linear-gradient(90deg, var(--construction-faint) 1px, transparent 1px) 0 0 / 16px 16px,
+        var(--sheet);
 }
 
 .projects-empty h2 {
-    margin: 0 0 6px;
-    font-size: 1.125rem;
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    font-stretch: 112%;
+    font-weight: 750;
 }
 
 .projects-empty p {
     margin: 0 0 20px;
 }
 
-/* ---------- Buttons ---------- */
-.projects-page .btn-primary {
-    height: 36px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 8px;
-    background: var(--fd-green);
-    color: #04140c;
-    font: 600 14px "Inter", system-ui, sans-serif;
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: 0 0 0 1px rgba(63, 214, 143, 0.4), 0 6px 20px rgba(63, 214, 143, 0.25);
-    transition: background-color 0.15s ease;
+@media (max-width: 640px) {
+    .projects-empty {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
 }
 
-.projects-page .btn-primary:hover:not(:disabled) {
-    background: var(--fd-green-hover);
-}
-
-.projects-page .btn-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.projects-page .btn-ghost {
-    height: 36px;
-    padding: 0 14px;
-    border: 1px solid var(--fd-border);
-    border-radius: 8px;
-    background: none;
-    color: var(--fd-text);
-    font: 500 14px "Inter", system-ui, sans-serif;
-    cursor: pointer;
-}
-
-.projects-page .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.projects-page .btn-primary:focus-visible,
-.projects-page .btn-ghost:focus-visible {
-    outline: 2px solid var(--fd-green);
-    outline-offset: 3px;
-}
-
-.projects-page .form-error {
+/* ---------- Errors ---------- */
+.form-error {
     margin: 0;
-    font-size: 13.5px;
-    color: #ff8a8a;
+    color: var(--error);
+    font-size: 14px;
 }
 
-/* ---------- New project dialog ---------- */
+/* ---------- New design dialog ---------- */
 .new-project-dialog {
     width: min(440px, calc(100vw - 32px));
     padding: 0;
-    border: 1px solid var(--fd-border);
-    border-radius: 14px;
-    background: var(--fd-surface);
-    color: var(--fd-text);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
 }
 
 .new-project-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.6);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    background: rgba(22, 33, 58, 0.35);
 }
 
 .new-project-dialog form {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 16px;
-    padding: 22px;
+    padding: 24px;
 }
 
 .new-project-dialog h2 {
     margin: 0;
-    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.35rem;
+    font-stretch: 112%;
+    font-weight: 750;
 }
 
 .new-project-dialog label {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 6px;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.new-project-dialog label .muted {
+    font-weight: 400;
 }
 
 .new-project-dialog input,
 .new-project-dialog textarea {
+    box-sizing: border-box;
+    width: 100%;
     padding: 9px 11px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
-    background: #070a09;
-    color: var(--fd-text);
-    font: 400 14px "Inter", system-ui, sans-serif;
+    background: #fff;
+    border: 1px solid var(--construction);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font: 15px var(--font);
     resize: vertical;
+}
+
+.new-project-dialog input::placeholder,
+.new-project-dialog textarea::placeholder {
+    color: #8a94a3;
 }
 
 .new-project-dialog input:focus,
 .new-project-dialog textarea:focus {
+    border-color: var(--cobalt);
     outline: none;
-    border-color: var(--fd-green);
-    box-shadow: 0 0 0 3px rgba(63, 214, 143, 0.2);
+    box-shadow: 0 0 0 3px var(--cobalt-wash);
 }
 
 .dialog-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-}
-
-@media (max-width: 480px) {
-    .projects-head {
-        align-items: flex-start;
-        flex-direction: column;
-    }
+    gap: 8px;
+    margin-top: 4px;
 }

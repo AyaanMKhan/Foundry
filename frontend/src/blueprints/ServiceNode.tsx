@@ -1,6 +1,7 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { CATALOG, CATEGORY_COLORS, describe } from "./catalog";
+import { CATALOG, describe } from "./catalog";
 import ServiceIcon from "./ServiceIcon";
+import "./ServiceNode.css";
 
 export type ServiceNodeData = {
   /** Key into CATALOG, e.g. "aws.lambda". */
@@ -24,20 +25,13 @@ export default function ServiceNode({ data, selected }: NodeProps<ServiceNodeTyp
     );
   }
 
-  const color = CATEGORY_COLORS[def.category];
-
   return (
-    <div
-      className={`service-node${selected ? " selected" : ""}`}
-      style={{ borderLeftColor: color }}
-    >
+    <div className={`service-node${selected ? " selected" : ""}`}>
       <Handle type="target" position={Position.Left} />
-      <ServiceIcon def={def} size={34} />
+      <ServiceIcon def={def} size={32} />
       <div className="service-node__text">
-        <div className="service-node__name">{data.name ?? def.label}</div>
-        <div className="service-node__kind">
-          {describe(def)}
-        </div>
+        <div className="service-node__name">{data.name || def.label}</div>
+        <div className="service-node__kind">{describe(def, Boolean(data.name))}</div>
       </div>
       <Handle type="source" position={Position.Right} />
     </div>

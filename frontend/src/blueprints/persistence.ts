@@ -49,6 +49,10 @@ export function deserializeBlueprint(blueprint: BlueprintJSON | null): {
       target: e.target,
       sourceHandle: e.sourceHandle ?? null,
       targetHandle: e.targetHandle ?? null,
+      type: EDGE_TYPE,
     })),
   };
 }
+
+/** Right-angled connectors, like a technical drawing. Display only, not saved. */
+export const EDGE_TYPE = "smoothstep";
