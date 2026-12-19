@@ -414,3 +414,109 @@ body:has(.react-flow) {
     font-weight: 700;
     letter-spacing: 0.02em;
 }
+
+/* ---------- Top bar: back link, title, save status ---------- */
+.bp-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 6px 12px;
+    background: rgba(13, 19, 17, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    font-size: 13px;
+    color: #f3f4f6;
+}
+
+.bp-topbar__back {
+    color: #9aa5a0;
+    text-decoration: none;
+}
+
+.bp-topbar__back:hover {
+    color: #3fd68f;
+}
+
+.bp-topbar__title {
+    max-width: 280px;
+    font-family: "Space Grotesk", "Inter", sans-serif;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #9aa5a0;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.bp-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.bp-status--saved {
+    color: #3fd68f;
+}
+
+.bp-status--unsaved,
+.bp-status--saving {
+    color: #e5b567;
+}
+
+.bp-status--saving::before {
+    animation: bp-pulse 1s ease-in-out infinite;
+}
+
+.bp-status--error,
+.bp-status--signed-out {
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.3);
+}
+
+button.bp-status {
+    cursor: pointer;
+}
+
+button.bp-status:hover {
+    background: rgba(248, 113, 113, 0.1);
+}
+
+@keyframes bp-pulse {
+    50% { opacity: 0.3; }
+}
+
+/* ---------- Loading / error screen ---------- */
+.bp-message {
+    display: grid;
+    place-content: center;
+    gap: 12px;
+    height: 100vh;
+    background: #070a09;
+    color: #9aa5a0;
+    font-family: "Inter", system-ui, sans-serif;
+    text-align: center;
+}
+
+.bp-message p {
+    margin: 0;
+}
+
+.bp-message a {
+    color: #3fd68f;
+    text-decoration: none;
+}

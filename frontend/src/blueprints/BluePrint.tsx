@@ -5,6 +5,7 @@ import {
   BackgroundVariant,
   Controls,
   MiniMap,
+  Panel,
   addEdge,
   useReactFlow,
   type Edge,
@@ -13,10 +14,14 @@ import {
   type OnNodesChange,
   type XYPosition,
 } from "@xyflow/react";
-import { useState, useCallback, useRef, type DragEvent } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef, type DragEvent } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { ApiError, fetchProject, type Project } from "../api";
 import ServiceNode, { type ServiceNodeType } from "./ServiceNode";
 import Sidebar, { DRAG_TYPE } from "./Sidebar";
 import { CATALOG } from "./catalog";
+import { deserializeBlueprint, serializeBlueprint } from "./persistence";
+import { useAutosave, type SaveStatus } from "./useAutosave";
 import "./BluePrint.css";
 
 // Defined outside the component so React Flow doesn't re-mount nodes on every render
@@ -25,34 +30,24 @@ const nodeTypes = { service: ServiceNode };
 // Roughly half a service node's size, so a new node is centred on the drop point
 const NODE_HALF = { x: 85, y: 26 };
 
-const initialNodes: ServiceNodeType[] = [
-  {
-    id: "n1",
-    position: { x: 0, y: 0 },
-    data: { serviceId: "aws.apigw" },
-    type: "service",
-  },
-  {
-    id: "n2",
-    position: { x: 280, y: 0 },
-    data: { serviceId: "aws.lambda", name: "orders-handler" },
-    type: "service",
-  },
-];
+const STATUS_TEXT: Record<SaveStatus, string> = {
+  saved: "Saved",
+  unsaved: "Unsaved changes",
+  saving: "Saving…",
+  error: "Couldn't save · Retry",
+  "signed-out": "Signed out · log in to save",
+};
 
-const initialEdges: Edge[] = [
-  {
-    id: "n1-n2",
-    source: "n1",
-    target: "n2",
-  },
-];
-
-function Canvas() {
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState(initialEdges);
+function Canvas({ project }: { project: Project }) {
+  const initial = useMemo(() => deserializeBlueprint(project.blueprint), [project]);
+  const [nodes, setNodes] = useState<ServiceNodeType[]>(initial.nodes);
+  const [edges, setEdges] = useState<Edge[]>(initial.edges);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
+
+  const json = useMemo(() => serializeBlueprint(nodes, edges), [nodes, edges]);
+  const initialJson = useMemo(() => serializeBlueprint(initial.nodes, initial.edges), [initial]);
+  const { status, retry } = useAutosave(project.id, json, initialJson);
 
   const onNodesChange: OnNodesChange<ServiceNodeType> = useCallback(
     (changes) => setNodes((nodesSnapshot) => changes.applyTo(nodesSnapshot)),
@@ -121,7 +116,23 @@ function Canvas() {
           onDragOver={onDragOver}
           onDrop={onDrop}
           fitView
+          fitViewOptions={{ maxZoom: 1 }}
         >
+          <Panel position="top-left" className="bp-topbar">
+            <Link to="/projects" className="bp-topbar__back">
+              ← Projects
+            </Link>
+            <span className="bp-topbar__title">{project.title}</span>
+            {status === "error" ? (
+              <button type="button" className="bp-status bp-status--error" onClick={retry}>
+                {STATUS_TEXT[status]}
+              </button>
+            ) : (
+              <span className={`bp-status bp-status--${status}`} role="status">
+                {STATUS_TEXT[status]}
+              </span>
+            )}
+          </Panel>
           <MiniMap nodeColor={"red"} nodeStrokeWidth={3} zoomable pannable />
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
           <Controls />
@@ -131,11 +142,57 @@ function Canvas() {
   );
 }
 
-// useReactFlow() needs a provider above it, so the canvas is wrapped here
+type LoadResult =
+  | { kind: "ready"; project: Project }
+  | { kind: "error"; message: string }
+  | { kind: "signed-out" };
+
+type LoadState = LoadResult | { kind: "loading" };
+
 export default function BluePrint() {
+  const { projectId = "" } = useParams();
+  // The result is tagged with the project it belongs to; anything else counts as still loading
+  const [loaded, setLoaded] = useState<{ projectId: string; result: LoadResult } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const finish = (result: LoadResult) => setLoaded({ projectId, result });
+    fetchProject(projectId, controller.signal)
+      .then((project) => finish({ kind: "ready", project }))
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        if (err instanceof ApiError && err.status === 401) finish({ kind: "signed-out" });
+        else if (err instanceof ApiError && (err.status === 404 || err.status === 422))
+          finish({ kind: "error", message: "This project doesn't exist, or it isn't yours." });
+        else finish({ kind: "error", message: "Couldn't load this project. Is the server running?" });
+      });
+    return () => controller.abort();
+  }, [projectId]);
+
+  const state: LoadState =
+    loaded?.projectId === projectId ? loaded.result : { kind: "loading" };
+
+  if (state.kind === "signed-out") return <Navigate to="/login" replace />;
+
+  if (state.kind !== "ready") {
+    return (
+      <div className="bp-message">
+        {state.kind === "loading" ? (
+          <p>Loading blueprint…</p>
+        ) : (
+          <>
+            <p>{state.message}</p>
+            <Link to="/projects">← Back to projects</Link>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // key: switching projects starts a fresh canvas instead of reusing the old one's state
   return (
-    <ReactFlowProvider>
-      <Canvas />
+    <ReactFlowProvider key={state.project.id}>
+      <Canvas project={state.project} />
     </ReactFlowProvider>
   );
 }

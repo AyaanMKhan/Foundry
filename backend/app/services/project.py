@@ -24,7 +24,7 @@ def create_project(user_id: UUID, project: ProjectCreate, db: Session):
         user_id=user_id,
         title=project.title,
         description=project.description,
-        blueprint=project.blueprint if project.blueprint is not None else {"nodes": [], "edges": []},
+        blueprint=project.blueprint.model_dump() if project.blueprint is not None else {"nodes": [], "edges": []},
     )
 
     db.add(new_project)
@@ -35,6 +35,13 @@ def create_project(user_id: UUID, project: ProjectCreate, db: Session):
 
 def get_user_projects(user_id: UUID, db: Session):
     return db.query(Project).filter(Project.user_id == user_id).all()
+
+
+def get_project(project_id: UUID, user_id: UUID, db: Session):
+    project = db.query(Project).filter(Project.id == project_id, Project.user_id == user_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project does not exist")
+    return project
 
 def delete_project(project_id: UUID, user_id: UUID, db : Session):
 
@@ -59,6 +66,11 @@ def update_project(project_id: UUID, user_id: UUID, project_data: ProjectUpdate,
 
 
     update_data = project_data.model_dump(exclude_unset=True)
+
+    if "blueprint" in update_data:
+        # Store the whole validated design (defaults included); null means an empty design
+        bp = project_data.blueprint
+        update_data["blueprint"] = bp.model_dump() if bp is not None else {"nodes": [], "edges": []}
 
     if "title" in update_data:
         title_taken = db.query(Project).filter(
